@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var APP_VER = 'v31';   // 版本标记：与 index.html / sw.js 保持一致
+  var APP_VER = 'v32';   // 版本标记：与 index.html / sw.js 保持一致
 
   function D() { return Store.data; }
 
@@ -74,7 +74,6 @@
         +   ' style="width:36px;height:33px;flex:none;border:1px solid var(--border);border-radius:8px;'
         +   'background:transparent;padding:2px;cursor:pointer" />'
         + '<input class="input" value="' + UI.esc(s.name) + '" data-sub-name="' + sid + '" aria-label="科目名称" />'
-        + '<span class="tiny faint" style="flex:none">' + s.chapters.length + ' 知识点</span>'
         + '<button type="button" class="icon-btn" data-sub-del="' + sid + '" style="flex:none">删</button>'
         + '</div>';
     }).join('');
@@ -530,7 +529,7 @@
       +   '<div>'
       +     row('任务', d.tasks.length + ' 条')
       +     row('番茄记录', d.pomodoros.length + ' 条')
-      +     row('闪卡 · 时间块', (d.flashcards || []).length + ' / ' + (d.timeBlocks || []).length)
+      +     row('时间块 · 攒钱罐', (d.timeBlocks || []).length + ' / ' + (d.savings || []).length)
       +     row('模考', d.exams.length + ' 次')
       +     row('笔记 · 日记', d.notes.length + ' / ' + d.diary.length)
       +   '</div>'
@@ -1096,11 +1095,10 @@
   function helpModal() {
     var rows = [
       ['Ctrl + K', '打开全局搜索 & 快捷指令面板（输入 > 可执行快捷命令）'],
-      ['Alt + 1 ~ 8', '快速切换 8 个主页面（今日/生活/备考/课业/知识库/记录/日历/分析）'],
+      ['Alt + 1 ~ 7', '快速切换 7 个主页面（今日/生活/备考/课业/记录/日历/分析）'],
       ['Alt + V', '打开「🎤 语音快记」弹窗（原生语音转文字，本地解析记账/任务/速记/日记）'],
       ['?', '随时弹出本快捷键与功能速查表'],
       ['空格 / R', '在备考页、课业页或禅意沉浸模式中开始/暂停/重置番茄钟'],
-      ['空格 / 1~4', '在知识库「🃏 闪卡记忆」中翻面并以 SM-2 四档极速评分'],
       ['Ctrl + Enter', '在日记或灵感速记框中快速保存'],
       ['Esc', '关闭当前弹窗、搜索面板或退出禅意沉浸模式']
     ];

@@ -9,7 +9,6 @@
     { id: 'life',      name: '生活',   icon: '🌱', mod: 'Life'      },
     { id: 'exam',      name: '备考',   icon: '🎯', mod: 'Exam'      },
     { id: 'work',      name: '课业',   icon: '🧩', mod: 'Work'      },
-    { id: 'study',     name: '知识库', icon: '📚', mod: 'Study'     },
     { id: 'journal',   name: '记录',   icon: '📖', mod: 'Journal'   },
     { id: 'calendar',  name: '日历',   icon: '📅', mod: 'Calendar'  },
     { id: 'analytics', name: '分析',   icon: '📈', mod: 'Analytics' }
@@ -414,14 +413,14 @@
         if (global.Voice && global.Voice.openQuickModal) global.Voice.openQuickModal();
         return;
       }
-      var i = ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(e.key);
+      var i = ['1', '2', '3', '4', '5', '6', '7'].indexOf(e.key);
       if (i >= 0 && VIEWS[i]) {
         e.preventDefault();
         go(VIEWS[i].id);
       }
     });
 
-    /* 派发给当前视图注册的键盘处理器（番茄钟空格/R、知识库 Esc、记录页 Ctrl+S 等）。
+    /* 派发给当前视图注册的键盘处理器（番茄钟空格/R、记录页 Ctrl+S 等）。
        弹窗开着时不派发：模态框自己会处理 Esc，空格也不该隔着弹窗启动番茄钟。 */
     document.addEventListener('keydown', function (e) {
       if (!viewKeyHandler) return;

@@ -88,7 +88,7 @@
       { start: '08:30', end: '11:00', title: '数学核心刷题与复盘', kind: 'exam', subjectId: sub0 },
       { start: '14:00', end: '16:30', title: '专业课章节精读与习题', kind: 'exam', subjectId: sub3 },
       { start: '17:00', end: '18:00', title: '课业作业 / 项目推进', kind: 'work', subjectId: '' },
-      { start: '19:30', end: '21:00', title: '英语阅读 + 闪卡复习', kind: 'exam', subjectId: sub1 },
+      { start: '19:30', end: '21:00', title: '英语阅读 + 单词复盘', kind: 'exam', subjectId: sub1 },
       { start: '22:00', end: '22:30', title: '运动拉伸 & 写今日日记', kind: 'life', subjectId: '' }
     ];
     presets.forEach(function (p) {

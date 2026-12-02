@@ -1,6 +1,6 @@
 /* ============================================================
    search.js — 全局搜索（Ctrl+K）
-   一处搜全部：任务 / 日记 / 速记 / 书影音 / 目标 / 模考 / 记账 / 公式 / 知识点 / 卡片
+   一处搜全部：任务 / 日记 / 速记 / 书影音 / 目标 / 模考 / 记账 / 时间块 / 攒钱罐
    支持 ↑/↓ 键盘选择、直达详情预览/编辑弹窗与页面定位高亮
    ============================================================ */
 (function (global) {
@@ -75,28 +75,6 @@
         push('记账', (r.note || r.category) + ' ¥' + r.amount, r.date + ' · ' + (r.type === 'income' ? '收入' : '支出'), 'life', 'finance', r.id, r);
       }
     });
-    Store.BUILTIN_FORMULAS.concat(D().formulas || []).forEach(function (f) {
-      if (hit(f.name, f.expr, f.note, f.subject)) {
-        push('公式', f.name, f.expr, 'study', 'formula', f.id || f.name, f);
-      }
-    });
-    (D().subjects || []).forEach(function (sub) {
-      (sub.chapters || []).forEach(function (c) {
-        if (hit(c.name)) {
-          push('知识点', c.name, sub.name, 'study', 'chapter', c.id, c, { subId: sub.id, subName: sub.name });
-        }
-      });
-    });
-    Store.BUILTIN_CARDS.concat(D().cards || []).forEach(function (c) {
-      if (hit(c.title, c.body, c.subject)) {
-        push('卡片', c.title, c.subject, 'study', 'card', c.id || c.title, c);
-      }
-    });
-    (D().flashcards || []).forEach(function (fc) {
-      if (hit(fc.front, fc.back, fc.subject)) {
-        push('闪卡', cut(fc.front, 65), fc.subject + ' · 下次 ' + (fc.due || '今天'), 'study', 'flashcard', fc.id, fc);
-      }
-    });
     (D().timeBlocks || []).forEach(function (tb) {
       if (hit(tb.title)) {
         push('时间块', tb.title, tb.date + ' · ' + (tb.start || '') + '–' + (tb.end || ''), 'calendar', 'timeBlock', tb.id, tb);
@@ -117,7 +95,6 @@
     { id: 'cmd_zen',      g: '指令', t: '🧘 进入全屏禅意沉浸专注模式',   s: '超大倒计时 · 4 种合成环境音 · 4-7-8 呼吸', run: function () { if (global.Zen) global.Zen.open(); } },
     { id: 'cmd_themes',   g: '指令', t: '🎨 打开 6 套主题与字号工坊',       s: '极夜 / 晴空 / 莫兰迪森 / 暖纸 / 樱花 / 深海', run: function () { if (global.Settings && Settings.themes) Settings.themes(); } },
     { id: 'cmd_cal',      g: '指令', t: '📅 前往全能月历与时间块日程',     s: '月度热力全景 + 每日 Time-Blocking 规划', run: function () { App.go('calendar'); } },
-    { id: 'cmd_cards',    g: '指令', t: '🃏 立即刷 SM-2 记忆闪卡',         s: '间隔重复算法 · 键盘 1~4 极速记忆', run: function () { if (global.Study && Study.__setTab) Study.__setTab('cards'); App.go('study'); } },
     { id: 'cmd_awards',   g: '指令', t: '🏆 查看成长等级与成就勋章馆',     s: '16 枚真实行为勋章与 XP 经验进度', run: function () { if (global.Awards) global.Awards.openAwardsModal(); } },
     { id: 'cmd_mreport',  g: '指令', t: '📑 生成本月深度复盘报告',         s: '学习 / 财务 / 作息 / 日记一键导出 Markdown', run: function () { if (global.Awards) global.Awards.openMonthlyReportModal(); } },
     { id: 'cmd_fin',      g: '指令', t: '💰 快速记一笔收支',               s: '直接弹出记账窗口', run: function () { App.go('life'); if (global.Life && Life.__addFinance) Life.__addFinance(); } },
@@ -174,8 +151,6 @@
       case 'exam': return !!(global.Exam && Exam.__editExam);
       case 'task': return !!(global.Exam && Exam.__editTask);
       case 'workTask': return !!(global.Work && Work.__editTask);
-      case 'formula':
-        return !!(r.item.id && String(r.item.id).indexOf('cf_') === 0 && global.Study && Study.__editFormula);
       default: return false;
     }
   }
@@ -191,7 +166,6 @@
       case 'exam': if (global.Exam && Exam.__editExam) Exam.__editExam(r.item); break;
       case 'task': if (global.Exam && Exam.__editTask) Exam.__editTask(null, r.item); break;
       case 'workTask': if (global.Work && Work.__editTask) Work.__editTask(null, r.item); break;
-      case 'formula': if (global.Study && Study.__editFormula) Study.__editFormula(r.item); break;
     }
   }
 
@@ -248,26 +222,6 @@
       h += it.note
         ? '<div class="quote">' + UI.esc(it.note) + '</div>'
         : '<div class="small faint">（无备注）</div>';
-    } else if (r.kind === 'formula') {
-      h += '<div class="row wrap mb12" style="gap:6px">'
-        + '<span class="tag gray">' + UI.esc(it.subject || '') + '</span>'
-        + (it.id && String(it.id).indexOf('cf_') === 0 ? '<span class="tag teal">自定义</span>' : '<span class="tag gray">内置公式</span>')
-        + '</div>';
-      h += '<div class="formula"><div class="fexpr" style="margin-top:0">' + UI.esc(it.expr || '') + '</div>'
-        + (it.note ? '<div class="fnote">' + UI.esc(it.note) + '</div>' : '') + '</div>';
-    } else if (r.kind === 'card') {
-      h += '<div class="row wrap mb12" style="gap:6px">'
-        + '<span class="tag gray">' + UI.esc(it.subject || '') + '</span>'
-        + (it.tag ? '<span class="tag teal">' + UI.esc(it.tag) + '</span>' : '')
-        + '</div>';
-      h += '<div class="quote" style="white-space:pre-wrap">' + UI.esc(it.body || '') + '</div>';
-    } else if (r.kind === 'flashcard') {
-      h += '<div class="row wrap mb12" style="gap:6px">'
-        + '<span class="tag teal">' + UI.esc(it.subject || '闪卡') + '</span>'
-        + '<span class="tiny faint">下次复习 ' + UI.esc(it.due || '今天') + '</span>'
-        + '</div>'
-        + '<div class="bold mb8">' + UI.esc(it.front || '') + '</div>'
-        + '<div class="quote" style="white-space:pre-wrap">' + UI.esc(it.back || '') + '</div>';
     } else if (r.kind === 'saving') {
       h += '<div class="row wrap mb12" style="gap:8px">'
         + '<span class="bold">' + UI.esc((it.icon || '🐷') + ' ' + (it.name || '')) + '</span>'
@@ -325,15 +279,10 @@
       setTimeout(function () { r.item.run(); }, 70);
       return;
     }
-    if (r.kind === 'flashcard') {
-      if (global.Study && Study.__setTab) Study.__setTab('cards');
-      setTimeout(function () { openPreviewModal(r); }, 70);
-      return;
-    }
-    /* 知识点，或「今天的任务」：直接跳转页面并定位高亮；历史任务与内容类条目弹直达预览/编辑卡 */
+    /* 时间块或「今天的任务」：直接跳转页面并定位高亮；历史任务与内容类条目弹直达预览/编辑卡 */
     var isTodayTask = (r.kind === 'task' || r.kind === 'workTask')
       && r.item && r.item.date === Store.dateStr();
-    if (r.kind === 'chapter' || r.kind === 'timeBlock' || isTodayTask) {
+    if (r.kind === 'timeBlock' || isTodayTask) {
       setTimeout(function () { navigateAndLocate(r.go, r.id); }, 70);
       return;
     }
@@ -408,7 +357,7 @@
     UI.clearModalHandlers();
     UI.modal({
       title: '🔍 搜索',
-      sub: '任务 · 日记 · 速记 · 书影音 · 目标 · 模考 · 记账 · 公式 · 知识点 · 卡片',
+      sub: '任务 · 日记 · 速记 · 书影音 · 目标 · 模考 · 记账 · 时间块 · 攒钱罐',
       body: '<div class="row" style="gap:8px">'
           +   '<input class="input" id="searchInput" aria-label="全局搜索关键词" placeholder="输入关键词或 > 指令…" value="' + UI.esc(lastQuery) + '" autocomplete="off" />'
           +   '<button type="button" class="icon-btn voice-btn" data-voice-for="searchInput" data-voice-mode="replace" title="语音搜索" aria-label="语音搜索">🎤</button>'

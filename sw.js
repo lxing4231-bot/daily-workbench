@@ -4,7 +4,7 @@
    目的：装到手机主屏后，断网也能打开、能记录
    注意：file:// 下 SW 不可用（浏览器规定），只有 http(s) 部署才生效
    ============================================================ */
-var SW_VER = 'v31';
+var SW_VER = 'v32';
 var SHELL = 'aaaai-shell-' + SW_VER;
 var RUNTIME = 'aaaai-rt-' + SW_VER;
 
@@ -25,14 +25,11 @@ var PRECACHE = [
   './src/modules/voice.js?v=' + SW_VER.slice(1),
   './src/modules/zen.js?v=' + SW_VER.slice(1),
   './src/modules/awards.js?v=' + SW_VER.slice(1),
-  './src/modules/cards.js?v=' + SW_VER.slice(1),
   './src/modules/calendar.js?v=' + SW_VER.slice(1),
   './src/modules/dash.js?v=' + SW_VER.slice(1),
   './src/modules/life.js?v=' + SW_VER.slice(1),
   './src/modules/exam.js?v=' + SW_VER.slice(1),
   './src/modules/work.js?v=' + SW_VER.slice(1),
-  './src/modules/study.js?v=' + SW_VER.slice(1),
-  './src/modules/tools.js?v=' + SW_VER.slice(1),
   './src/modules/journal.js?v=' + SW_VER.slice(1),
   './src/modules/analytics.js?v=' + SW_VER.slice(1),
   './src/modules/search.js?v=' + SW_VER.slice(1),

@@ -346,14 +346,11 @@
       levelPill = '<button type="button" class="level-pill" data-act="openAwards" title="查看成长等级与成就勋章">'
         + aw.rank.ico + ' Lv.' + aw.rank.lv + ' ' + aw.rank.title + ' · ' + aw.unlockedCount + '/' + aw.badges.length + ' 勋章</button>';
     }
-    var dueFc = Store.dueFlashcardsCount ? Store.dueFlashcardsCount() : 0;
-    var todayBlocks = Store.timeBlocksOn ? Store.timeBlocksOn(day) : [];
     var quickToolsBar = isToday
       ? '<div class="row wrap mt12" style="gap:7px">'
         + levelPill
         + '<button type="button" class="btn sm primary" data-act="openVoice">🎤 语音快记</button>'
         + '<button type="button" class="btn sm" data-act="openZen">🧘 沉浸专注</button>'
-        + (dueFc ? '<button type="button" class="btn sm" data-act="goFlashcards">🃏 刷闪卡（' + dueFc + '）</button>' : '')
         + '</div>'
       : '';
 
@@ -945,11 +942,6 @@
       if (act === 'goLife') { App.go('life'); return; }
       if (act === 'goJournal') { App.go('journal'); return; }
       if (act === 'goCalendar') { App.go('calendar'); return; }
-      if (act === 'goFlashcards') {
-        if (global.Study && Study.__setTab) Study.__setTab('cards');
-        App.go('study');
-        return;
-      }
       if (act === 'openZen') { if (global.Zen) global.Zen.open(); return; }
       if (act === 'openVoice') { if (global.Voice) global.Voice.openQuickModal(); return; }
       if (act === 'openAwards') { if (global.Awards) global.Awards.openAwardsModal(); return; }

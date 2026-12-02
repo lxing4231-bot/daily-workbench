@@ -542,25 +542,28 @@
     }
     hourHtml += '</div>';
 
-    /* --- 投入产出 --- */
+    /* --- 投入与模考 --- */
     var minsBySub = minutesBySubject();
     var examRate = examRateBySubject();
     var totalAll = 0;
-    Object.keys(minsBySub).forEach(function (k) { totalAll += minsBySub[k]; });
+    var maxSubMin = 0;
+    Object.keys(minsBySub).forEach(function (k) {
+      totalAll += minsBySub[k];
+      if (minsBySub[k] > maxSubMin) maxSubMin = minsBySub[k];
+    });
 
     var rows = d.subjects.map(function (s) {
       var mins = minsBySub[s.id] || 0;
-      var prog = Store.subjectProgress(s);
       var er = examRate[s.id];
-      return { sub: s, mins: mins, prog: prog, exam: er };
-    }).filter(function (r) { return r.mins > 0 || r.prog > 0; })
+      return { sub: s, mins: mins, exam: er };
+    }).filter(function (r) { return r.mins > 0 || r.exam !== undefined; })
       .sort(function (a, b) { return b.mins - a.mins; });
 
     var roiHtml = ''
       + '<div class="card">'
-      +   '<div class="card-head"><h3>⚖️ 投入 vs 产出</h3>'
+      +   '<div class="card-head"><h3>⚖️ 各科投入与模考</h3>'
       +     '<span class="spacer"></span>'
-      +     '<span class="tiny faint">时间投入 / 掌握度 / 模考得分率</span>'
+      +     '<span class="tiny faint">时间投入占比 / 模考得分率</span>'
       +   '</div>';
 
     if (!rows.length) {
@@ -578,8 +581,8 @@
           +     ' · 占 ' + UI.pct(share) + '%</span>'
           + '</div>'
           + '<div class="grid g2 mt8" style="gap:12px">'
-          +   '<div><div class="tiny faint mb8">掌握度 ' + UI.pct(r.prog) + '%</div>'
-          +     UI.bar(r.prog, col, 'thin') + '</div>'
+          +   '<div><div class="tiny faint mb8">时长占比 ' + UI.pct(share) + '%</div>'
+          +     UI.bar(share, col, 'thin') + '</div>'
           +   '<div><div class="tiny faint mb8">模考得分率 '
           +     (r.exam === undefined ? '—' : UI.pct(r.exam) + '%') + '</div>'
           +     (r.exam === undefined ? '<div class="bar thin"></div>' : UI.bar(r.exam, 'var(--amber)', 'thin'))
@@ -587,42 +590,28 @@
           + '</div>'
           + '</div>';
       }).join('');
-
-      /* 找出投入多但掌握度仍偏低（<75%）的科目，已高掌握度的科目不误报 */
-      var worst = null;
-      rows.forEach(function (r) {
-        if (r.mins < 120 || r.prog >= 0.75) return;
-        var eff = r.prog / (r.mins / 60);
-        if (!worst || eff < worst.eff) worst = { r: r, eff: eff };
-      });
-      if (worst) {
-        roiHtml += '<div class="mt16 quote">'
-          + '<span class="bold">' + UI.esc(worst.r.sub.name) + '</span> 投入了 '
-          + UI.fmtMinutes(worst.r.mins) + '，掌握度只有 ' + UI.pct(worst.r.prog) + '%。'
-          + '如果这个比例持续偏低，多半不是时间不够，是方法要换 —— 比如从「被动看课」改成「先做题再回看」。'
-          + '</div>';
-      }
     }
     roiHtml += '</div>';
 
-    /* --- 掌握度雷达 --- */
+    /* --- 各科投入分布雷达 --- */
     var radarItems = d.subjects.map(function (s) {
-      return { label: s.name, value: Store.subjectProgress(s) };
+      var m = minsBySub[s.id] || 0;
+      return { label: s.name, value: maxSubMin ? (m / maxSubMin) : 0, mins: m };
     }).filter(function (x) { return x.label; });
 
     var radarHtml = ''
       + '<div class="card">'
-      +   '<div class="card-head"><h3>◈ 掌握度分布</h3>'
+      +   '<div class="card-head"><h3>◈ 各科投入分布</h3>'
       +     '<span class="spacer"></span>'
-      +     '<span class="tiny faint">整体 ' + UI.pct(Store.overallProgress()) + '%</span>'
+      +     '<span class="tiny faint">总计 ' + UI.fmtMinutes(totalAll) + '</span>'
       +   '</div>'
       + radar(radarItems, { size: 270 })
       + '<div class="row wrap mt12" style="gap:7px;justify-content:center">'
       +   radarItems.map(function (r) {
-            return '<span class="tag gray">' + UI.esc(r.label) + ' ' + UI.pct(r.value) + '%</span>';
+            return '<span class="tag gray">' + UI.esc(r.label) + ' ' + UI.fmtMinutes(r.mins) + '</span>';
           }).join('')
       + '</div>'
-      + '<div class="mt12 small faint center">形状越接近正多边形，说明各科越均衡；某个角塌下去就是短板</div>'
+      + '<div class="mt12 small faint center">直观对照各科时间分配，避免偏科</div>'
       + '</div>';
 
     /* ---- 拼接：学习 / 生活 各自成段，缺一段就不摆那一段 ---- */
@@ -756,13 +745,12 @@
       + '- 活跃日日均：' + UI.fmtMinutes(rh.avg) + '\n\n'
       + '## 时段效率\n\n'
       + (best.v ? '- 高效时段：' + WD[best.wd] + ' ' + best.h + ':00 前后（累计 ' + UI.fmtMinutes(best.v) + '）\n\n' : '（缺少时间戳数据）\n\n')
-      + '## 各科投入与掌握\n\n'
-      + '| 科目 | 投入时长 | 掌握度 | 模考得分率 |\n| --- | --- | --- | --- |\n'
+      + '## 各科投入与模考\n\n'
+      + '| 科目 | 投入时长 | 模考得分率 |\n| --- | --- | --- |\n'
       + d.subjects.map(function (s) {
           var m = minsBySub[s.id] || 0;
           var e = examRate[s.id];
           return '| ' + s.name + ' | ' + UI.fmtMinutes(m) + ' | '
-            + UI.pct(Store.subjectProgress(s)) + '% | '
             + (e === undefined ? '—' : UI.pct(e) + '%') + ' |';
         }).join('\n') + '\n\n'
       + '## 模考趋势\n\n'

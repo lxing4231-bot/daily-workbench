@@ -32,7 +32,6 @@
     var booksDone = (d.books || []).filter(function (b) { return b.status === 'done'; }).length;
     var goalsDone = (d.goals || []).filter(function (g) { return g.done; }).length;
     var exams = (d.exams || []).length;
-    var flashcardsMastered = (d.flashcards || []).filter(function (c) { return (c.reps || 0) >= 2; }).length;
     var maxHabitStreak = 0;
     (d.habits || []).forEach(function (h) {
       var st = Store.streakOf(h);
@@ -41,7 +40,7 @@
     var savingsDone = (d.savings || []).filter(function (s) { return s.saved >= s.target; }).length;
     var blocksDone = (d.timeBlocks || []).filter(function (b) { return b.done; }).length;
 
-    /* 经验值公式：每 10 分钟专注 +5 XP，完成任务 +8，写日记 +15，记账 +3，模考 +30，看完书 +40，掌握闪卡 +10 */
+    /* 经验值公式：每 10 分钟专注 +5 XP，完成任务 +8，写日记 +15，记账 +3，模考 +30，看完书 +40 */
     var xp = Math.floor(totalMin / 10) * 5
       + doneTasks * 8
       + diaries * 15
@@ -52,7 +51,6 @@
       + booksDone * 40
       + goalsDone * 50
       + exams * 30
-      + flashcardsMastered * 10
       + blocksDone * 10
       + savingsDone * 60;
 
@@ -81,7 +79,7 @@
       { id: 'b_habit7',  ico: '⚡', name: '七日连胜',     desc: '任意习惯连续打卡 7 天',   cur: maxHabitStreak, target: 7, unit: '天' },
       { id: 'b_book3',   ico: '📚', name: '精神食粮',     desc: '看完 3 本书或影音',       cur: booksDone,  target: 3,    unit: '部' },
       { id: 'b_exam3',   ico: '📝', name: '实战老兵',     desc: '完整记录 3 次模考',       cur: exams,      target: 3,    unit: '次' },
-      { id: 'b_card10',  ico: '🃏', name: '记忆大师',     desc: '10 张闪卡通过 2 轮复习',  cur: flashcardsMastered, target: 10, unit: '张' },
+      { id: 'b_note15',  ico: '💡', name: '灵感捕手',     desc: '累计记下 15 条灵感速记',  cur: notes,      target: 15,   unit: '条' },
       { id: 'b_tb5',     ico: '⏰', name: '时间建筑师',   desc: '完成 5 个时间块日程',     cur: blocksDone, target: 5,    unit: '块' },
       { id: 'b_sav1',    ico: '🐷', name: '梦想储蓄家',   desc: '达成 1 个攒钱罐目标',     cur: savingsDone, target: 1,   unit: '个' }
     ].map(function (b) {

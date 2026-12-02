@@ -1625,79 +1625,6 @@ a:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- SM-2 3D 翻转闪卡 ---------- */
-.fc-stage {
-  perspective: 1000px;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-.fc-card {
-  position: relative;
-  min-height: 230px;
-  width: 100%;
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  box-shadow: var(--shadow-sm);
-  padding: 24px 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  cursor: pointer;
-  transition: transform .22s ease, border-color .18s, box-shadow .18s;
-}
-.fc-card:hover { border-color: var(--accent); }
-.fc-card.flipped {
-  border-color: var(--teal);
-  background: linear-gradient(180deg, var(--card) 0%, var(--bg) 100%);
-}
-.fc-q {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.fc-a {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--border);
-  width: 100%;
-  font-size: 14.5px;
-  line-height: 1.7;
-  color: var(--text-dim);
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-.fc-rate-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 600px;
-  margin: 14px auto 0;
-}
-.fc-rate-btn {
-  padding: 10px 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  cursor: pointer;
-  transition: transform .1s, border-color .15s, background .15s;
-}
-.fc-rate-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
-.fc-rate-btn.r1:hover { border-color: var(--red); background: var(--red-soft); }
-.fc-rate-btn.r2:hover { border-color: var(--amber); background: var(--amber-soft); }
-.fc-rate-btn.r3:hover { border-color: var(--green); background: var(--green-soft); }
-.fc-rate-btn.r4:hover { border-color: var(--teal); background: var(--teal-soft); }
-
 /* ---------- 成长等级与成就勋章墙 ---------- */
 .level-pill {
   display: inline-flex;
@@ -1812,5 +1739,4 @@ a:focus-visible,
   .cal-cell { min-height: 54px; padding: 5px 4px; }
   .cal-mini { display: none; }
   .tb-time { min-width: 74px; font-size: 11px; }
-  .fc-rate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
