@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="日常 · 个人生活与备考工作台（离线可用）" />
+<meta name="theme-color" content="#0f1116" />
+<meta name="color-scheme" content="dark light" />
+<title>日常 · 小宝</title>
+<!-- PWA：装到手机主屏，独立窗口打开、可离线 -->
+<link rel="manifest" href="manifest.webmanifest?v=30" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="日常" />
+<script>
+/* 首屏主题：没手动设过就跟系统走，避免先闪一下深色再变亮 */
+(function () {
+  try {
+    var t = localStorage.getItem('aaaai.theme');
+    if (!t) {
+      t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    var colors = { dark: '#0b0e14', light: '#f4f6fb', forest: '#0e1614', paper: '#f7f2e8', sakura: '#fbf5f8', ocean: '#09111f' };
+    if (!colors[t]) t = 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    var fs = localStorage.getItem('aaaai.fontScale');
+    if (fs === 'compact' || fs === 'large') document.documentElement.setAttribute('data-font', fs);
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute('content', colors[t]);
+  } catch (e) {}
+})();
+</script>
+<link rel="stylesheet" href="styles/main.css?v=30" />
+<script>
+/* 全局 JS 错误捕获：让错误在页面上可见，而不是只在控制台里「没反应」 */
+window.addEventListener('error', function (e) {
+  try {
+    var msg = (e && e.message) ? e.message : '脚本错误';
+    var src = (e && e.filename) ? String(e.filename).split('/').pop() : '';
+    var wrap = document.getElementById('toastWrap');
+    if (wrap) {
+      var t = document.createElement('div');
+      t.className = 'toast err';
+      t.textContent = '⚠ ' + msg + (src ? ' [' + src + ']' : '');
+      wrap.appendChild(t);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 8000);
+    }
+  } catch (err) {}
+});
+/* Promise 未捕获 rejection（IndexedDB / fetch / 照片压缩大多是异步的）：
+   不监听的话这些失败只会在控制台里冒一下，界面上表现为「点了没反应」 */
+window.addEventListener('unhandledrejection', function (e) {
+  try {
+    var reason = e && e.reason;
+    var msg = (reason && reason.message) ? reason.message : String(reason || '异步操作失败');
+    var wrap = document.getElementById('toastWrap');
+    if (wrap) {
+      var t = document.createElement('div');
+      t.className = 'toast err';
+      t.textContent = '⚠ ' + msg;
+      wrap.appendChild(t);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 8000);
+    }
+  } catch (err) {}
+});
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#view">跳到主要内容</a>
+<div class="alert-bar" id="alertBar" hidden role="alert"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">🌿</div>
+      <div class="brand-txt">
+        <div class="brand-name">日常</div>
+        <div class="brand-sub" id="brandSub">载入中…</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="主导航"></nav>
+
+    <div class="sidebar-foot">
+      <button type="button" class="icon-btn foot-full" id="searchBtn" title="全局搜索与快捷指令（Ctrl+K）">🔍 搜索/指令 <kbd class="foot-kbd">Ctrl+K</kbd></button>
+      <div class="foot-grid">
+        <button type="button" class="icon-btn" id="settingsBtn" title="设置">⚙ 设置</button>
+        <button type="button" class="icon-btn" id="dataBtn" title="数据管理">🗄 数据</button>
+        <button type="button" class="icon-btn" id="syncBtn" title="云同步（GitHub Gist）">☁ 同步</button>
+        <button type="button" class="icon-btn" id="themeBtn" title="6 套主题与字号工坊">🎨 主题</button>
+        <button type="button" class="icon-btn" id="exportBtn" title="导出全部数据（JSON 备份）">导出</button>
+        <button type="button" class="icon-btn" id="importBtn" title="导入数据备份">导入</button>
+        <button type="button" class="icon-btn" id="helpBtn" title="快捷键与功能速查（?）">⌨ 帮助</button>
+        <button type="button" class="icon-btn" id="v28Btn" title="一键返回经典 v28 版本（数据完全共享）">↩ 返回v28</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden />
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" title="菜单" aria-label="打开导航菜单" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <div class="topbar-left">
+        <h1 id="viewTitle">今日</h1>
+        <p id="viewSub" class="topbar-sub"></p>
+      </div>
+      <button type="button" class="icon-btn mobile-search-btn" id="mobileSearchBtn" title="搜索" aria-label="全局搜索">🔍</button>
+      <div class="topbar-right" id="topbarRight"></div>
+    </header>
+    <section class="view" id="view" tabindex="-1"></section>
+  </main>
+</div>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="移动端快捷导航"></nav>
+<div class="drawer-mask" id="drawerMask"></div>
+<div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
+<div class="modal-root" id="modalRoot"></div>
+
+<script src="src/store.js?v=30"></script>
+<script src="src/ui.js?v=30"></script>
+<script src="src/pomodoro.js?v=30"></script>
+<script src="src/photos.js?v=30"></script>
+<script src="src/pwa.js?v=30"></script>
+<script src="src/modules/zen.js?v=30"></script>
+<script src="src/modules/awards.js?v=30"></script>
+<script src="src/modules/cards.js?v=30"></script>
+<script src="src/modules/calendar.js?v=30"></script>
+<script src="src/modules/dash.js?v=30"></script>
+<script src="src/modules/life.js?v=30"></script>
+<script src="src/modules/exam.js?v=30"></script>
+<script src="src/modules/work.js?v=30"></script>
+<script src="src/modules/study.js?v=30"></script>
+<script src="src/modules/tools.js?v=30"></script>
+<script src="src/modules/journal.js?v=30"></script>
+<script src="src/modules/analytics.js?v=30"></script>
+<script src="src/modules/search.js?v=30"></script>
+<script src="src/modules/sync.js?v=30"></script>
+<script src="src/modules/obsidian.js?v=30"></script>
+<script src="src/modules/settings.js?v=30"></script>
+<script src="src/modules/ai.js?v=30"></script>
+<script src="src/app.js?v=30"></script>
+</body>
+</html>

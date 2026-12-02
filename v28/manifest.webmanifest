@@ -1,0 +1,27 @@
+{
+  "name": "日常 · 生活与成长记录",
+  "short_name": "日常",
+  "description": "一个离线的生活与成长记录工具：记账、身体、心情、备考、错题、日记、分析。数据只存在你自己的设备里。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "categories": ["productivity", "lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "今日", "short_name": "今日", "url": "./index.html#/dash" },
+    { "name": "备考", "short_name": "备考", "url": "./index.html#/exam" },
+    { "name": "记账", "short_name": "生活", "url": "./index.html#/life" },
+    { "name": "写日记", "short_name": "记录", "url": "./index.html#/journal" }
+  ]
+}
