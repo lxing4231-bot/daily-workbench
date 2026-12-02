@@ -395,6 +395,7 @@
             + '</select>'
           : '')
       + '<input class="input" id="finNote" aria-label="备注" placeholder="备注（可选）" value="' + UI.esc(uiState.finDraftNote) + '" style="flex:1;min-width:120px" />'
+      + '<button type="button" class="icon-btn voice-btn" data-voice-finance title="语音说金额和用途（例：午饭花了25块）">🎤 语音记账</button>'
       + '<button type="button" class="btn primary" data-act="finQuick">记一笔</button>'
       + '</div>';
 

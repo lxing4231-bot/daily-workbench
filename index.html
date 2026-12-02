@@ -11,7 +11,7 @@
 <meta name="color-scheme" content="dark light" />
 <title>日常 · 小宝</title>
 <!-- PWA：装到手机主屏，独立窗口打开、可离线 -->
-<link rel="manifest" href="manifest.webmanifest?v=30" />
+<link rel="manifest" href="manifest.webmanifest?v=31" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -36,7 +36,7 @@
   } catch (e) {}
 })();
 </script>
-<link rel="stylesheet" href="styles/main.css?v=30" />
+<link rel="stylesheet" href="styles/main.css?v=31" />
 <script>
 /* 全局 JS 错误捕获：让错误在页面上可见，而不是只在控制台里「没反应」 */
 window.addEventListener('error', function (e) {
@@ -92,11 +92,9 @@ window.addEventListener('unhandledrejection', function (e) {
       <button type="button" class="icon-btn foot-full" id="searchBtn" title="全局搜索与快捷指令（Ctrl+K）">🔍 搜索/指令 <kbd class="foot-kbd">Ctrl+K</kbd></button>
       <div class="foot-grid">
         <button type="button" class="icon-btn" id="settingsBtn" title="设置">⚙ 设置</button>
-        <button type="button" class="icon-btn" id="dataBtn" title="数据管理">🗄 数据</button>
+        <button type="button" class="icon-btn" id="dataBtn" title="数据管理与备份导入导出">🗄 数据</button>
         <button type="button" class="icon-btn" id="syncBtn" title="云同步（GitHub Gist）">☁ 同步</button>
         <button type="button" class="icon-btn" id="themeBtn" title="6 套主题与字号工坊">🎨 主题</button>
-        <button type="button" class="icon-btn" id="exportBtn" title="导出全部数据（JSON 备份）">导出</button>
-        <button type="button" class="icon-btn" id="importBtn" title="导入数据备份">导入</button>
         <button type="button" class="icon-btn" id="helpBtn" title="快捷键与功能速查（?）">⌨ 帮助</button>
         <button type="button" class="icon-btn" id="v28Btn" title="一键返回经典 v28 版本（数据完全共享）">↩ 返回v28</button>
       </div>
@@ -123,28 +121,28 @@ window.addEventListener('unhandledrejection', function (e) {
 <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 <div class="modal-root" id="modalRoot"></div>
 
-<script src="src/store.js?v=30"></script>
-<script src="src/ui.js?v=30"></script>
-<script src="src/pomodoro.js?v=30"></script>
-<script src="src/photos.js?v=30"></script>
-<script src="src/pwa.js?v=30"></script>
-<script src="src/modules/zen.js?v=30"></script>
-<script src="src/modules/awards.js?v=30"></script>
-<script src="src/modules/cards.js?v=30"></script>
-<script src="src/modules/calendar.js?v=30"></script>
-<script src="src/modules/dash.js?v=30"></script>
-<script src="src/modules/life.js?v=30"></script>
-<script src="src/modules/exam.js?v=30"></script>
-<script src="src/modules/work.js?v=30"></script>
-<script src="src/modules/study.js?v=30"></script>
-<script src="src/modules/tools.js?v=30"></script>
-<script src="src/modules/journal.js?v=30"></script>
-<script src="src/modules/analytics.js?v=30"></script>
-<script src="src/modules/search.js?v=30"></script>
-<script src="src/modules/sync.js?v=30"></script>
-<script src="src/modules/obsidian.js?v=30"></script>
-<script src="src/modules/settings.js?v=30"></script>
-<script src="src/modules/ai.js?v=30"></script>
-<script src="src/app.js?v=30"></script>
+<script src="src/store.js?v=31"></script>
+<script src="src/ui.js?v=31"></script>
+<script src="src/pomodoro.js?v=31"></script>
+<script src="src/photos.js?v=31"></script>
+<script src="src/pwa.js?v=31"></script>
+<script src="src/modules/voice.js?v=31"></script>
+<script src="src/modules/zen.js?v=31"></script>
+<script src="src/modules/awards.js?v=31"></script>
+<script src="src/modules/cards.js?v=31"></script>
+<script src="src/modules/calendar.js?v=31"></script>
+<script src="src/modules/dash.js?v=31"></script>
+<script src="src/modules/life.js?v=31"></script>
+<script src="src/modules/exam.js?v=31"></script>
+<script src="src/modules/work.js?v=31"></script>
+<script src="src/modules/study.js?v=31"></script>
+<script src="src/modules/tools.js?v=31"></script>
+<script src="src/modules/journal.js?v=31"></script>
+<script src="src/modules/analytics.js?v=31"></script>
+<script src="src/modules/search.js?v=31"></script>
+<script src="src/modules/sync.js?v=31"></script>
+<script src="src/modules/obsidian.js?v=31"></script>
+<script src="src/modules/settings.js?v=31"></script>
+<script src="src/app.js?v=31"></script>
 </body>
 </html>

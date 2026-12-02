@@ -620,8 +620,9 @@
               + '</div>'
               + stripHtml(editorPhotoIds(), 'edit')
             : '<div class="tiny faint mt8">这台设备不能用照片功能（' + UI.esc(global.Photos ? Photos.reason() : '照片模块没加载') + '）</div>')
-      +   '<div class="row mt8" style="gap:8px">'
+      +   '<div class="row wrap mt8" style="gap:8px">'
       +     '<button type="button" class="btn primary sm" data-act="saveDiary">保存</button>'
+      +     '<button type="button" class="icon-btn voice-btn" data-voice-for="diaryText" data-voice-mode="continuous" data-voice-label="⏹ 停听写" title="连续语音口述写日记">🎤 语音写日记</button>'
       +     '<span class="tiny faint">Ctrl+Enter 保存</span>'
       +     '<span class="spacer"></span>'
       +     '<span class="tiny faint" id="diaryWordCount">' + String(editorVal || '').replace(/\s+/g, '').length + ' 字</span>'
@@ -689,8 +690,9 @@
       +   '</div>'
       +   '<textarea class="textarea" id="noteDraft" rows="3" placeholder="闪过一个想法？先扔进来，别让它跑掉。支持 #标签">'
       +   UI.esc(uiState.noteDraft) + '</textarea>'
-      +   '<div class="row mt8" style="gap:8px">'
+      +   '<div class="row wrap mt8" style="gap:8px">'
       +     '<button type="button" class="btn primary sm" data-act="saveNote">保存</button>'
+      +     '<button type="button" class="icon-btn voice-btn" data-voice-for="noteDraft" data-voice-mode="continuous" data-voice-label="⏹ 停听写" title="语音输入灵感速记">🎤 语音速记</button>'
       +     '<span class="tiny faint">Ctrl+Enter</span>'
       +   '</div>';
 

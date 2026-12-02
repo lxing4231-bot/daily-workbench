@@ -113,6 +113,7 @@
 
   /* 快捷指令列表（空输入或输入 > 时展示，支持键盘直达全部高频动作） */
   var COMMANDS = [
+    { id: 'cmd_voice',    g: '语音', t: '🎤 打开语音快记（Alt+V）',         s: '原生语音转文字，本地解析记账/任务/速记/日记', run: function () { if (global.Voice) global.Voice.openQuickModal(); } },
     { id: 'cmd_zen',      g: '指令', t: '🧘 进入全屏禅意沉浸专注模式',   s: '超大倒计时 · 4 种合成环境音 · 4-7-8 呼吸', run: function () { if (global.Zen) global.Zen.open(); } },
     { id: 'cmd_themes',   g: '指令', t: '🎨 打开 6 套主题与字号工坊',       s: '极夜 / 晴空 / 莫兰迪森 / 暖纸 / 樱花 / 深海', run: function () { if (global.Settings && Settings.themes) Settings.themes(); } },
     { id: 'cmd_cal',      g: '指令', t: '📅 前往全能月历与时间块日程',     s: '月度热力全景 + 每日 Time-Blocking 规划', run: function () { App.go('calendar'); } },
@@ -408,7 +409,10 @@
     UI.modal({
       title: '🔍 搜索',
       sub: '任务 · 日记 · 速记 · 书影音 · 目标 · 模考 · 记账 · 公式 · 知识点 · 卡片',
-      body: '<input class="input" id="searchInput" aria-label="全局搜索关键词" placeholder="输入关键词…" value="' + UI.esc(lastQuery) + '" autocomplete="off" />'
+      body: '<div class="row" style="gap:8px">'
+          +   '<input class="input" id="searchInput" aria-label="全局搜索关键词" placeholder="输入关键词或 > 指令…" value="' + UI.esc(lastQuery) + '" autocomplete="off" />'
+          +   '<button type="button" class="icon-btn voice-btn" data-voice-for="searchInput" data-voice-mode="replace" title="语音搜索" aria-label="语音搜索">🎤</button>'
+          + '</div>'
           + '<div id="searchResult" class="mt12" style="max-height:56vh;overflow-y:auto">' + resultHtml(lastQuery) + '</div>',
       footer: false,
       onSubmit: function () {}

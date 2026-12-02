@@ -204,8 +204,7 @@
     } else {
       bodyHtml = overview
         + '<div class="grid g2">' + chaptersHtml + '</div>'
-        + '<div class="grid g-2-1">' + formulaHtml + cardsHtml + '</div>'
-        + (global.Tools ? '<div class="grid g2">' + global.Tools.render() + '</div>' : '');
+        + '<div class="grid g-2-1">' + formulaHtml + cardsHtml + '</div>';
     }
 
     return {

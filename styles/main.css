@@ -1016,7 +1016,7 @@ kbd {
 
   /* 触控设备上列表操作按钮始终可见，且输入框字号 >=16px 防 iOS Safari 自动放大 */
   .item-actions { opacity: 1; }
-  .input, .select, .textarea, .ai-textarea { font-size: 16px; }
+  .input, .select, .textarea { font-size: 16px; }
   .check { width: 22px; height: 22px; }
   .dot { width: 20px; height: 20px; }
 
@@ -1084,8 +1084,8 @@ kbd {
 
 @media print {
   .sidebar, .topbar-right, .item-actions, .sidebar-foot,
-  .mobile-nav, .mobile-search-btn,
-  .ai-fab, .ai-container, .alert-bar, .toast-wrap { display: none !important; }
+  .mobile-nav, .mobile-search-btn, .voice-btn,
+  .alert-bar, .toast-wrap { display: none !important; }
   .app { grid-template-columns: 1fr; }
   body { background: #fff; color: #000; }
 }
@@ -1159,10 +1159,8 @@ kbd {
 .dot:focus-visible,
 .seg button:focus-visible,
 .ph-cell:focus-visible,
-.ai-fab:focus-visible,
-.ai-tab:focus-visible,
-.ai-close:focus-visible,
-.ai-suggestion:focus-visible,
+.voice-btn:focus-visible,
+.mnav-item:focus-visible,
 a:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
@@ -1242,35 +1240,14 @@ a:focus-visible,
   .item-actions { opacity: 1; }
 }
 
-/* 晕动症：尊重系统「减弱动态效果」 */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
+/* 晕动症：尊重系统「减弱动态效果」已统一在上方定义 */
 /* 小屏（iPhone SE / 老安卓机）细调 */
 @media (max-width: 400px) {
-  .view { padding: 12px 12px 68px; }
-  .topbar { padding: 12px 12px 10px; }
+  .view { padding: 12px 12px calc(94px + env(safe-area-inset-bottom, 0px)); }
+  .topbar { padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px; }
   .g3, .g2 { grid-template-columns: 1fr; }
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .modal {
-    max-width: 100% !important;
-    border-radius: 16px 16px 0 0;
-    max-height: 92vh; overflow-y: auto;
-  }
-  .modal-foot { flex-wrap: wrap; }
-  .modal-foot .btn { flex: 1 1 auto; }
   .brand-name { font-size: 17px; }
-}
-
-/* 刘海屏：底部留出安全区，别让内容压在小白条下 */
-@media (max-width: 860px) {
-  .view { padding: 16px 16px calc(60px + env(safe-area-inset-bottom, 0px)); }
 }
 @supports (height: 100dvh) {
   .sidebar { height: 100dvh; }
@@ -1392,270 +1369,21 @@ a:focus-visible,
 }
 
 /* ============================================================
-   AI 助手面板样式（v26）
+   原生语音输入按钮（v31：录音中红点脉动反馈）
    ============================================================ */
-
-/* ---------- FAB 按钮 ---------- */
-/* z-index 统一规划：sidebar(100) < ai(120/125) < alert(150) < modal(200) < viewer(250) < toast(300) */
-.ai-fab {
-  position: fixed;
-  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  right: 24px;
-  z-index: 120;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, var(--accent), var(--purple));
-  color: #fff;
-  font-size: 22px;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(91, 141, 255, .35);
-  transition: transform .2s, box-shadow .2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.voice-btn {
+  flex: none;
+  white-space: nowrap;
 }
-.ai-fab:hover {
-  transform: scale(1.08);
-  box-shadow: 0 6px 28px rgba(91, 141, 255, .5);
+.voice-btn.recording {
+  border-color: var(--red) !important;
+  background: var(--red-soft) !important;
+  color: var(--red) !important;
+  animation: voicePulse 1.2s ease-in-out infinite;
 }
-.ai-fab:active { transform: scale(.95); }
-
-/* ---------- 面板容器 ---------- */
-.ai-container {
-  position: fixed;
-  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-  right: 24px;
-  z-index: 125;
-  pointer-events: none;
-  opacity: 0;
-  transform: translateY(16px) scale(.96);
-  transition: opacity .25s, transform .25s;
-}
-.ai-container.open {
-  pointer-events: auto;
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* ---------- 主面板 ---------- */
-.ai-panel {
-  width: 400px;
-  max-height: calc(100vh - 140px);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* 头部 */
-.ai-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 8px 6px 4px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-.ai-tabs {
-  display: flex;
-  gap: 2px;
-}
-.ai-tab {
-  padding: 7px 12px;
-  border: none;
-  background: none;
-  color: var(--text-dim);
-  font-size: 13px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background .15s, color .15s;
-}
-.ai-tab:hover { background: var(--accent-soft); color: var(--text); }
-.ai-tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-.ai-close {
-  width: 28px;
-  height: 28px;
-  border: none;
-  background: none;
-  color: var(--text-faint);
-  font-size: 18px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ai-close:hover { background: var(--red-soft); color: var(--red); }
-
-/* 主体 */
-.ai-body {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 200px;
-  max-height: 420px;
-}
-
-/* 输入区域 */
-.ai-input-area {
-  display: flex;
-  gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--border);
-  flex-shrink: 0;
-  align-items: flex-end;
-}
-.ai-textarea {
-  flex: 1;
-  resize: none;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 14px;
-  font-family: inherit;
-  line-height: 1.5;
-  outline: none;
-  transition: border-color .15s;
-}
-.ai-textarea:focus { border-color: var(--accent); }
-.ai-textarea::placeholder { color: var(--text-faint); }
-.ai-send {
-  flex-shrink: 0;
-  padding: 8px 14px !important;
-  font-size: 13px !important;
-  border-radius: 10px !important;
-}
-
-/* 提示区 */
-.ai-hint {
-  padding: 16px 16px 8px;
-}
-.ai-empty {
-  text-align: center;
-  padding: 20px;
-  color: var(--text-dim);
-}
-
-/* 速记结果 */
-.ai-results { padding: 8px 12px; }
-.ai-result-card {
-  background: var(--accent-soft);
-  border: 1px solid rgba(91, 141, 255, .2);
-  border-radius: 10px;
-  padding: 12px 14px;
-  animation: aiFadeIn .3s;
-}
-.ai-result-card.ai-error {
-  background: var(--red-soft);
-  border-color: rgba(248, 113, 113, .2);
-}
-.ai-result-title {
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 6px;
-  color: var(--text);
-}
-.ai-result-item {
-  font-size: 13px;
-  color: var(--text-dim);
-  padding: 3px 0;
-}
-
-/* 聊天消息 */
-.ai-messages {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-height: 200px;
-}
-.ai-msg {
-  max-width: 85%;
-  animation: aiFadeIn .25s;
-}
-.ai-msg-user {
-  align-self: flex-end;
-}
-.ai-msg-user .ai-msg-content {
-  background: var(--accent);
-  color: #fff;
-  border-radius: 14px 14px 4px 14px;
-  padding: 8px 14px;
-  font-size: 14px;
-  line-height: 1.55;
-}
-.ai-msg-bot {
-  align-self: flex-start;
-}
-.ai-msg-bot .ai-msg-content {
-  background: var(--panel);
-  border: 1px solid var(--border-soft);
-  color: var(--text);
-  border-radius: 14px 14px 14px 4px;
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* 欢迎页 */
-.ai-welcome {
-  text-align: center;
-  padding: 24px 12px;
-  color: var(--text-dim);
-}
-.ai-suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-.ai-suggestion {
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: none;
-  color: var(--text-dim);
-  font-size: 13px;
-  cursor: pointer;
-  text-align: left;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.ai-suggestion:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* 加载动画 */
-.ai-loading {
-  display: flex;
-  gap: 5px;
-  padding: 4px 0;
-  justify-content: center;
-}
-.ai-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--text-faint);
-  border-radius: 50%;
-  animation: aiDotPulse .9s infinite;
-}
-.ai-dot:nth-child(2) { animation-delay: .15s; }
-.ai-dot:nth-child(3) { animation-delay: .3s; }
-
-@keyframes aiDotPulse {
-  0%, 80%, 100% { opacity: .3; transform: scale(.8); }
-  40% { opacity: 1; transform: scale(1); }
-}
-@keyframes aiFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--red-soft); }
+  50%      { box-shadow: 0 0 0 6px var(--red-soft); }
 }
 
 /* ---------- 知识点行内操作、全局搜索键盘高亮与定位闪烁 ---------- */
@@ -1684,27 +1412,6 @@ a:focus-visible,
   0%   { box-shadow: 0 0 0 0 var(--accent); background: var(--accent-soft); }
   25%  { box-shadow: 0 0 0 5px var(--accent-soft); background: var(--accent-soft); }
   100% { box-shadow: 0 0 0 0 transparent; }
-}
-
-/* ---------- 移动端 AI 悬浮球与面板（避让底部导航栏与安全区） ---------- */
-@media (max-width: 860px) {
-  .ai-fab {
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    right: 14px;
-    width: 46px;
-    height: 46px;
-    font-size: 19px;
-  }
-  .ai-container {
-    bottom: calc(128px + env(safe-area-inset-bottom, 0px));
-    right: 10px;
-    left: 10px;
-  }
-  .ai-panel {
-    width: 100%;
-    max-height: calc(100dvh - 160px - env(safe-area-inset-bottom, 0px));
-    border-radius: 16px;
-  }
 }
 
 /* ============================================================

@@ -351,10 +351,9 @@
     var quickToolsBar = isToday
       ? '<div class="row wrap mt12" style="gap:7px">'
         + levelPill
+        + '<button type="button" class="btn sm primary" data-act="openVoice">🎤 语音快记</button>'
         + '<button type="button" class="btn sm" data-act="openZen">🧘 沉浸专注</button>'
-        + '<button type="button" class="btn sm" data-act="goCalendar">📅 日历日程' + (todayBlocks.length ? '（' + todayBlocks.length + '）' : '') + '</button>'
-        + '<button type="button" class="btn sm" data-act="goFlashcards">🃏 刷闪卡' + (dueFc ? '（' + dueFc + '）' : '') + '</button>'
-        + '<button type="button" class="btn sm ghost" data-act="openThemes">🎨 换主题</button>'
+        + (dueFc ? '<button type="button" class="btn sm" data-act="goFlashcards">🃏 刷闪卡（' + dueFc + '）</button>' : '')
         + '</div>'
       : '';
 
@@ -440,6 +439,7 @@
         +   '</div>'
         +   '<div class="row mb12" style="gap:8px">'
         +     '<input class="input" id="quickTask" aria-label="快速添加今日待办" style="flex:1;min-width:0" placeholder="写一句话，回车加进今天（也可以让骰子帮你出一个）" />'
+        +     '<button type="button" class="icon-btn voice-btn" data-voice-for="quickTask" data-voice-mode="replace" title="语音输入待办" aria-label="语音输入待办">🎤</button>'
         +     '<button type="button" class="btn" data-act="randomTask" title="按现在的时间，随机生成一个适合你的任务">🎲 随机</button>'
         +   '</div>'
         +   (pending.length
@@ -951,6 +951,7 @@
         return;
       }
       if (act === 'openZen') { if (global.Zen) global.Zen.open(); return; }
+      if (act === 'openVoice') { if (global.Voice) global.Voice.openQuickModal(); return; }
       if (act === 'openAwards') { if (global.Awards) global.Awards.openAwardsModal(); return; }
       if (act === 'openThemes') { if (global.Settings && Settings.themes) Settings.themes(); return; }
       if (act === 'addFinance') {

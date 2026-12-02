@@ -201,6 +201,7 @@
             : '')
       +   '<div class="row" style="gap:8px">'
       +     '<input class="input" id="zenNoteInput" placeholder="脑子里闪过杂念？写一句回车存进速记，别打断专注…" />'
+      +     '<button type="button" class="icon-btn voice-btn" data-voice-for="zenNoteInput" data-voice-mode="append" title="语音闪记" aria-label="语音闪记">🎤</button>'
       +     '<button type="button" class="btn sm" data-zen="saveNote">闪记</button>'
       +   '</div>'
       + '</div>';

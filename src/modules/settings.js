@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
 
-  var APP_VER = 'v30';   // 版本标记：与 index.html / sw.js 保持一致
+  var APP_VER = 'v31';   // 版本标记：与 index.html / sw.js 保持一致
 
   function D() { return Store.data; }
 
@@ -39,18 +39,7 @@
         { name: 'pomodoroMin', label: '番茄时长（分钟）', type: 'number', value: s.pomodoroMin, min: 5, max: 180, step: 5 },
         { name: 'breakMin', label: '休息时长（分钟）', type: 'number', value: s.breakMin, min: 1, max: 60, step: 1 },
         { name: 'monthlyBudget', label: '每月预算（元）', type: 'number', value: D().finance.monthlyBudget || 0,
-          min: 0, step: 100, full: true, hint: '填 0 表示不设预算' },
-        { name: 'geminiKey', label: 'Gemini API Key（AI 助手）', type: 'password',
-          value: global.AI ? global.AI.getApiKey() : '',
-          placeholder: 'AIzaSy...', full: true, hint: '仅存在本机浏览器（勿在公共电脑保存）。用于右下角 ✦ 智能速记与「问过去的自己」（Alt+A）' },
-        { name: 'geminiBase', label: 'Gemini API 地址（可选代理）', type: 'text',
-          value: (global.AI && global.AI.getApiBase && global.AI.getApiBase() !== global.AI.DEFAULT_BASE) ? global.AI.getApiBase() : '',
-          placeholder: global.AI ? global.AI.DEFAULT_BASE : 'https://generativelanguage.googleapis.com/v1beta',
-          hint: '留空使用官方地址；国内网络可填自建反代地址（需 https:// 开头）' },
-        { name: 'geminiModel', label: 'Gemini 模型名（可选）', type: 'text',
-          value: (global.AI && global.AI.getModel && global.AI.getModel() !== global.AI.DEFAULT_MODEL) ? global.AI.getModel() : '',
-          placeholder: global.AI ? global.AI.DEFAULT_MODEL : 'gemini-3.8-flash',
-          hint: '留空使用默认模型，可按需要切换如 gemini-2.5-flash 等' }
+          min: 0, step: 100, full: true, hint: '填 0 表示不设预算' }
       ],
       onSubmit: function (v) {
         s.userName = v.userName || s.userName;
@@ -63,11 +52,6 @@
         s.pomodoroMin = Math.max(5, Math.min(180, Number(v.pomodoroMin) || 25));
         s.breakMin = Math.max(1, Math.min(60, Number(v.breakMin) || 5));
         D().finance.monthlyBudget = Math.max(0, Number(v.monthlyBudget) || 0);
-        if (global.AI) {
-          if (v.geminiKey !== undefined) global.AI.setApiKey(v.geminiKey);
-          if (v.geminiBase !== undefined && global.AI.setApiBase) global.AI.setApiBase(v.geminiBase);
-          if (v.geminiModel !== undefined && global.AI.setModel) global.AI.setModel(v.geminiModel);
-        }
         if (global.Pomodoro && Pomodoro.syncRemain) Pomodoro.syncRemain();
         Store.save();
         App.refresh();
@@ -546,7 +530,7 @@
       +   '<div>'
       +     row('任务', d.tasks.length + ' 条')
       +     row('番茄记录', d.pomodoros.length + ' 条')
-      +     row('错题（已下线，数据保留）', d.mistakes.length + ' 题')
+      +     row('闪卡 · 时间块', (d.flashcards || []).length + ' / ' + (d.timeBlocks || []).length)
       +     row('模考', d.exams.length + ' 次')
       +     row('笔记 · 日记', d.notes.length + ' / ' + d.diary.length)
       +   '</div>'
@@ -629,8 +613,8 @@
       var b = e.target.closest('[data-tool]');
       if (!b) return;
       var t = b.getAttribute('data-tool');
-      if (t === 'export') document.getElementById('exportBtn').click();
-      if (t === 'import') document.getElementById('importBtn').click();
+      if (t === 'export') { if (global.App && App.exportBackup) App.exportBackup(); return; }
+      if (t === 'import') { var imp = document.getElementById('importFile'); if (imp) imp.click(); return; }
       if (t === 'subjects') { UI.closeModal(); setTimeout(subjects, 60); }
       if (t === 'works') { UI.closeModal(); setTimeout(works, 60); }
       if (t === 'sync') { UI.closeModal(); setTimeout(syncPanel, 60); }
@@ -670,7 +654,7 @@
       if (t === 'gov28') { UI.closeModal(); setTimeout(goV28, 60); return; }
       if (t === 'reset') {
         var hasPh = global.Photos && Photos.supported();
-        UI.confirm('这会彻底清空本机所有数据（任务、记账、日记、健康记录、快照、云同步 Token 与 AI Key）'
+        UI.confirm('这会彻底清空本机所有数据（任务、记账、日记、健康记录、快照与云同步 Token）'
             + (hasPh ? '，以及全部照片' : '') + '，且无法撤销（云端 Gist 不受影响，但本机将自动断开同步以免数据复活）。建议先导出备份，确定继续？',
           function () {
             if (Store.clearAllStorage) Store.clearAllStorage(false);
@@ -1113,12 +1097,12 @@
     var rows = [
       ['Ctrl + K', '打开全局搜索 & 快捷指令面板（输入 > 可执行快捷命令）'],
       ['Alt + 1 ~ 8', '快速切换 8 个主页面（今日/生活/备考/课业/知识库/记录/日历/分析）'],
-      ['Alt + A', '打开 / 收起右下角 AI 助手面板'],
+      ['Alt + V', '打开「🎤 语音快记」弹窗（原生语音转文字，本地解析记账/任务/速记/日记）'],
       ['?', '随时弹出本快捷键与功能速查表'],
       ['空格 / R', '在备考页、课业页或禅意沉浸模式中开始/暂停/重置番茄钟'],
       ['空格 / 1~4', '在知识库「🃏 闪卡记忆」中翻面并以 SM-2 四档极速评分'],
       ['Ctrl + Enter', '在日记或灵感速记框中快速保存'],
-      ['Esc', '关闭当前弹窗、搜索面板、AI 面板或退出禅意沉浸模式']
+      ['Esc', '关闭当前弹窗、搜索面板或退出禅意沉浸模式']
     ];
     var body = '<div class="grid" style="gap:8px">'
       + rows.map(function (r) {

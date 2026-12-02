@@ -234,21 +234,16 @@
       + '</div>'
       + '<div class="card">'
       +   '<div class="card-head"><h3>🔄 工程常用换算器</h3><span class="tag gray">dB · 角度 · 频率</span></div>'
-      +   '<div class="grid g2" style="gap:10px">'
-      +     '<div class="field"><label for="tDbGain">线性幅值 |G| → 分贝 dB</label>'
+      +   '<div class="grid g3" style="gap:10px">'
+      +     '<div class="field"><label for="tDbGain">线性幅值 |G| → dB</label>'
       +       '<input class="input" id="tDbGain" type="number" step="0.1" min="0.0001" value="10" />'
       +       '<div class="tiny faint mt4" id="tDbOut">20·lg(10) = <b>20.00 dB</b></div></div>'
       +     '<div class="field"><label for="tDeg">角度 (°) → 弧度 (rad)</label>'
       +       '<input class="input" id="tDeg" type="number" step="5" value="45" />'
       +       '<div class="tiny faint mt4" id="tRadOut">45° = <b>0.7854 rad</b>（0.25π）</div></div>'
-      +   '</div>'
-      +   '<div class="grid g2 mt12" style="gap:10px">'
-      +     '<div class="field"><label for="tFreq">频率 f (Hz) → ω & 周期 T</label>'
+      +     '<div class="field"><label for="tFreq">频率 f (Hz) → ω & T</label>'
       +       '<input class="input" id="tFreq" type="number" step="1" min="0.001" value="50" />'
       +       '<div class="tiny faint mt4" id="tFreqOut">ω = <b>314.16 rad/s</b> · T = <b>20.00 ms</b></div></div>'
-      +     '<div class="field"><label for="tTemp">摄氏度 (°C) → °F & K</label>'
-      +       '<input class="input" id="tTemp" type="number" step="1" value="25" />'
-      +       '<div class="tiny faint mt4" id="tTempOut"><b>77.0 °F</b> · <b>298.15 K</b></div></div>'
       +   '</div>'
       + '</div>';
 
@@ -345,13 +340,6 @@
       var om = 2 * Math.PI * f;
       var Tms = 1000 / f;
       out.innerHTML = 'ω = <b>' + om.toFixed(2) + ' rad/s</b> · T = <b>' + (Tms >= 1000 ? (Tms / 1000).toFixed(3) + ' s' : Tms.toFixed(2) + ' ms') + '</b>';
-    };
-    var tmpIn = document.getElementById('tTemp');
-    if (tmpIn) tmpIn.oninput = function () {
-      var c = parseFloat(tmpIn.value);
-      var out = document.getElementById('tTempOut');
-      if (!out || !isFinite(c)) return;
-      out.innerHTML = '<b>' + (c * 9 / 5 + 32).toFixed(1) + ' °F</b> · <b>' + (c + 273.15).toFixed(2) + ' K</b>';
     };
   }
 

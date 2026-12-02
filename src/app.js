@@ -176,6 +176,8 @@
       _ignoreNextHash = true;
       location.hash = '#/' + id;
     }
+    /* 切换视图前停止正在进行的语音听写，释放麦克风 */
+    if (global.Voice && typeof global.Voice.stop === 'function') global.Voice.stop();
     render();
     closeDrawer();
     try { global.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { try { global.scrollTo(0, 0); } catch (e2) {} }
@@ -333,10 +335,13 @@
       });
     }
 
-    /* 备份 */
-    document.getElementById('exportBtn').addEventListener('click', doExport);
-    document.getElementById('importBtn').addEventListener('click', function () {
-      document.getElementById('importFile').click();
+    /* 备份导入（统一收口在「🗄 数据」面板，同时保留导出/导入按钮兼容） */
+    var expBtn = document.getElementById('exportBtn');
+    if (expBtn) expBtn.addEventListener('click', doExport);
+    var impBtn = document.getElementById('importBtn');
+    if (impBtn) impBtn.addEventListener('click', function () {
+      var f = document.getElementById('importFile');
+      if (f) f.click();
     });
     document.getElementById('importFile').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
@@ -404,6 +409,11 @@
         }
       }
       if (!e.altKey) return;
+      if (e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        if (global.Voice && global.Voice.openQuickModal) global.Voice.openQuickModal();
+        return;
+      }
       var i = ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(e.key);
       if (i >= 0 && VIEWS[i]) {
         e.preventDefault();
@@ -470,8 +480,8 @@
     /* PWA：注册 Service Worker（http/https 下生效，file:// 浏览器不允许） */
     if (global.PWA) global.PWA.register();
 
-    /* AI：初始化 AI 助手悬浮按钮与全局快捷键（Alt+A） */
-    if (global.AI) global.AI.init();
+    /* 原生语音输入监听（全局声明式 data-voice-for / data-voice-finance） */
+    if (global.Voice) global.Voice.init();
 
     /* 告警条里的链接 */
     document.addEventListener('click', function (e) {

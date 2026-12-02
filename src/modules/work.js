@@ -312,6 +312,7 @@
       +   '</div>'
       +   '<div class="row mb12" style="gap:8px">'
       +     '<input class="input" id="quickWorkTask" aria-label="快速添加课业任务" placeholder="快速添加：写一句话，回车即可（默认今天）" />'
+      +     '<button type="button" class="icon-btn voice-btn" data-voice-for="quickWorkTask" data-voice-mode="replace" title="语音输入课业任务" aria-label="语音输入课业任务">🎤</button>'
       +   '</div>'
       +   '<div class="chips mb12">' + chips + '</div>';
 

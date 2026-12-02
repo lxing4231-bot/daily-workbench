@@ -331,6 +331,7 @@
       +   '</div>'
       +   '<div class="row mb12" style="gap:8px">'
       +     '<input class="input" id="quickTaskInput" placeholder="快速添加：写一句话，回车即可（默认今天）" />'
+      +     '<button type="button" class="icon-btn voice-btn" data-voice-for="quickTaskInput" data-voice-mode="replace" title="语音输入任务" aria-label="语音输入任务">🎤</button>'
       +   '</div>';
 
     /* 一键复用最近用过的任务（只看考研/杂事，别把课业任务捞进来） */
